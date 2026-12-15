@@ -1,0 +1,15 @@
+{
+  "name": "snap-autograder",
+  "private": true,
+  "engines": {
+    "bun": ">=1.4.2"
+  },
+  "scripts": {
+    "build": "bun scripts/build.mjs",
+    "build:tampermonkey": "bun scripts/build.mjs tampermonkey",
+    "build:puppeteer": "bun scripts/build.mjs puppeteer"
+  },
+  "dependencies": {
+    "puppeteer": "26.1.0"
+  }
+}

@@ -1,0 +1,17 @@
+// ==UserScript==
+// @name         Snap! Grading Review
+// @namespace    snap-tests-authoring
+// @version      1.6.0
+// @description  Author tests, install testing blocks, export graders, and review Snap! submissions.
+// @match        https://snap.berkeley.edu/snap/*
+// @run-at       document-idle
+// @noframes
+// @sandbox      raw
+// @grant        unsafeWindow
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @grant        GM_addValueChangeListener
+// @grant        GM_setClipboard
+// @grant        GM_registerMenuCommand
+// @grant        GM_unregisterMenuCommand
+// ==/UserScript==

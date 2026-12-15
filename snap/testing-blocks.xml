@@ -1,0 +1,45 @@
+<blocks app="Snap! 12.4.5, https://snap.berkeley.edu" version="2">
+    <palette>
+        <category name="Testing" color="0,82,30,1" />
+    </palette>
+    <block-definition s="expect %&apos;test&apos; to be %&apos;expected&apos;" type="reporter"
+        category="Testing" reports="list">
+        <header></header>
+        <code></code>
+        <translations></translations>
+        <inputs>
+            <input type="%repRing"></input>
+            <input type="%n"></input>
+        </inputs>
+        <script><block s="doReport"><block s="reportNewList"><list><block var="test"/><block var="expected"/></list></block></block></script>
+    </block-definition>
+    <block-definition s="test report %&apos;tests&apos;" type="reporter" category="Testing"
+        reports="list">
+        <header></header>
+        <code></code>
+        <translations></translations>
+        <inputs>
+            <input type="%l" initial="1"></input>
+        </inputs>
+        <script><block s="doDeclareVariables"><list><l>passed test count</l><l>output</l><l>test count</l></list></block><block s="doSetVar"><l>output</l><block s="reportNewList"><list></list></block></block><block s="doSetVar"><l>passed test count</l><l>0</l></block><block s="doSetVar"><l>test count</l><block s="reportListAttribute"><l><option>length</option></l><block var="tests"/></block></block><block s="doAddToList"><block s="reportNewList"><list><l>Test</l><l>Expected</l><l>Actual</l><l>Pass?</l></list></block><block var="output"/></block><block s="doForEach"><l>test</l><block var="tests"/><script><block s="doAddToList"><custom-block s="run %l"><block var="test"/></custom-block><block var="output"/></block><block s="doIf"><block s="reportListItem"><l>4</l><block s="reportListItem"><l><option>last</option></l><block var="output"/></block><comment w="343.8461538461538" collapsed="true">grabs the pass field from the last test (the one we just added) </comment></block><script><block s="doChangeVar"><l>passed test count</l><l>1</l></block></script><list></list></block></script></block><block s="doAddToList"><block s="reportNewList"><list><l></l><l></l><l></l><l></l></list></block><block var="output"/></block><block s="doAddToList"><block s="reportNewList"><list><l>Completion</l><block s="reportJoinWords"><list><block var="passed test count"/><l>/</l><block var="test count"/></list></block><block s="reportJoinWords"><list><block s="reportRound"><block s="reportVariadicProduct"><list><block s="reportQuotient"><block var="passed test count"/><block var="test count"/></block><l>100</l></list></block></block><l>%</l></list></block><l></l></list></block><block var="output"/></block><block s="doReport"><block var="output"/></block></script>
+    </block-definition>
+    <block-definition s="tests %&apos;test&apos;" type="reporter" category="Testing" reports="list">
+        <header></header>
+        <code></code>
+        <translations></translations>
+        <inputs>
+            <input type="%mult%s" separator="$nl" initial="2"></input>
+        </inputs>
+        <script><block s="doReport"><block var="test"/></block></script>
+    </block-definition>
+    <block-definition s="run %&apos;test&apos;" type="reporter" category="Testing" reports="list">
+        <comment w="90" collapsed="false">Runs a single test</comment>
+        <header></header>
+        <code></code>
+        <translations></translations>
+        <inputs>
+            <input type="%l" initial="1"></input>
+        </inputs>
+        <script><block s="doReport"><block s="reportNewList"><list><block s="reportListItem"><l>1</l><block var="test"/></block><block s="reportListItem"><l>2</l><block var="test"/></block><block s="evaluate"><block s="reportListItem"><l>1</l><block var="test"/></block><list></list></block><block s="reportVariadicEquals"><list><block s="evaluate"><block s="reportListItem"><l>1</l><block var="test"/></block><list></list></block><block s="reportListItem"><l>2</l><block var="test"/></block></list></block></list></block></block></script>
+    </block-definition>
+</blocks>
