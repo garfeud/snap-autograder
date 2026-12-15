@@ -1,3 +1,5 @@
+![Berkeley Snap! Testing and Autograding banner showing test cases flowing into a results checklist](docs/images/readme-header.png)
+
 # Snap! Testing and Autograding
 
 Write tests in [Berkeley's Snap! visual programming language](https://snap.berkeley.edu/), then review submissions in the editor or grade a folder of project exports with Puppeteer. Both tools run the same Snap! grading code.
