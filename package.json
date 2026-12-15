@@ -8,9 +8,9 @@
     "build": "bun scripts/build.ts",
     "build:tampermonkey": "bun scripts/build.ts tampermonkey",
     "build:puppeteer": "bun scripts/build.ts puppeteer",
-    "lint": "biome lint .",
-    "format": "biome format --write .",
-    "format:check": "biome format .",
+    "lint": "biome check --formatter-enabled=false .",
+    "format": "biome check --linter-enabled=false --write .",
+    "format:check": "biome check --linter-enabled=false .",
     "typecheck": "bun run --bun tsc --noEmit"
   },
   "dependencies": {

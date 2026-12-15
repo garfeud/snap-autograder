@@ -15,7 +15,7 @@ Install [Bun](https://bun.com/docs/installation) 1.4.2 or newer and run `bun ins
 
 The generated JavaScript files live in `dist/`. Run `bun run typecheck` to check the TypeScript source.
 
-Run `bun run lint` for Biome's lint checks, `bun run format` to apply formatting, and `bun run format:check` to check formatting without editing files.
+Run `bun run lint` to check lint rules and import order. `bun run format` formats files and sorts imports. `bun run format:check` checks both without writing changes.
 
 The editor integration uses internal methods beyond the [documented Snap! API](https://github.com/jmoenig/Snap/blob/master/docs/API.md). If Snap! changes one of these methods, the affected feature reports the missing capability. Exported JavaScript graders run in the Snap! page context and should come from a source you trust.
 
