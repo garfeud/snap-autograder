@@ -2,8 +2,9 @@ import {readFile, readdir, stat} from "node:fs/promises";
 import {basename, extname, join, resolve} from "node:path";
 import puppeteer from "puppeteer";
 import type {Browser, BrowserContext} from "puppeteer";
-import {graderSource, parseGradeResult, projectSource, readinessSource} from "./grader.ts";
-import type {GradeResult} from "./grader.ts";
+import {graderSource, parseGradeResult} from "../core/grader.ts";
+import type {GradeResult} from "../core/grader.ts";
+import {createSnapRuntime} from "../core/snap-runtime.ts";
 
 export interface Assignment {
   id: string;
@@ -16,6 +17,7 @@ type SubmissionReport = {submission: string; path: string} & (GradeResult | {err
 type AssignmentReport = {id: string} & ({submissions: SubmissionReport[]} | {error: string});
 
 const snapURL = "https://snap.berkeley.edu/snap/snap.html";
+const runtimeSource = `(${createSnapRuntime.toString()})(window)`;
 
 async function findSubmissions(path: string) {
   if (!(await stat(path)).isDirectory()) return [path];
@@ -44,8 +46,8 @@ async function grade(context: BrowserContext, file: string, source: string, spri
   const project = await readFile(file, "utf8");
   const page = await context.newPage();
   await page.goto(snapURL, {waitUntil: "load"});
-  await page.waitForFunction(readinessSource());
-  await page.evaluate(projectSource(project, sprite ?? null));
+  await page.waitForFunction(`Boolean(${runtimeSource}.findIDE()?.stage)`);
+  await page.evaluate(`${runtimeSource}.openProject(${JSON.stringify(project)}, ${JSON.stringify(sprite ?? null)});`);
   return parseGradeResult(await page.evaluate(source));
 }
 

@@ -23,14 +23,6 @@ export function parseGradeResult(value: unknown): GradeResult {
   return parsed.data;
 }
 
-export function projectSource(xml: string, name: string | null) {
-  return `(${createSnapRuntime.toString()})(window).openProject(${JSON.stringify(xml)}, ${JSON.stringify(name)});`;
-}
-
-export function readinessSource() {
-  return `Boolean((${createSnapRuntime.toString()})(window).findIDE()?.stage)`;
-}
-
 export function graderSource(xml: string) {
   return `// Open the project to grade in Snap!, select its target sprite, and run this in DevTools.
 (async () => {

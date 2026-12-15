@@ -2,13 +2,13 @@ import {build, file} from "bun";
 
 const targets = {
   tampermonkey: {
-    entrypoints: ["src/tampermonkey.user.ts"],
+    entrypoints: ["src/tampermonkey/tampermonkey.user.ts"],
     naming: "snap-grading-review.user.js",
     target: "browser",
     format: "iife"
   },
   puppeteer: {
-    entrypoints: ["src/cli.ts"],
+    entrypoints: ["src/puppeteer/cli.ts"],
     naming: "snap-grade.mjs",
     target: "bun",
     format: "esm",
@@ -26,6 +26,6 @@ if (extraArgs.length || (target !== undefined && target !== "tampermonkey" && ta
 
 const selectedTargets: Target[] = target === undefined ? targetNames : [target];
 for (const name of selectedTargets) {
-  const banner = name === "tampermonkey" ? await file("src/tampermonkey.meta.txt").text() : undefined;
+  const banner = name === "tampermonkey" ? await file("src/tampermonkey/tampermonkey.meta.txt").text() : undefined;
   await build({...targets[name], outdir: "dist", banner});
 }

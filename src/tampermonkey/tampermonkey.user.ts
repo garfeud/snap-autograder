@@ -1,7 +1,7 @@
-import {graderSource, parseGradeResult} from "./grader.ts";
+import {graderSource, parseGradeResult} from "../core/grader.ts";
 import {createSnapEditor} from "./snap-editor.ts";
-import type {GradeResult} from "./grader.ts";
-import testingLibraryXML from "../snap/testing-blocks.xml" with {type: "text"};
+import type {GradeResult} from "../core/grader.ts";
+import testingLibraryXML from "../../snap/testing-blocks.xml" with {type: "text"};
 
 interface SavedGrader {
   name: string;

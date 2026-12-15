@@ -1,4 +1,4 @@
-import {createSnapRuntime} from "./snap-runtime.ts";
+import {createSnapRuntime} from "../core/snap-runtime.ts";
 
 const runnerSpec = "test report %l";
 const previousRunnerSpec = "report test results %l";

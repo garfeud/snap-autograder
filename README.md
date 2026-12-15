@@ -9,13 +9,9 @@ Install [Bun](https://bun.com/docs/installation) 1.4.2 or newer and run `bun ins
 | Source | Role |
 | --- | --- |
 | [`snap/testing-blocks.xml`](snap/testing-blocks.xml) | Snap! library with `expect`, `tests`, `run`, and `test report`. Import it directly into Snap! or use the userscript button. |
-| [`src/snap-runtime.ts`](src/snap-runtime.ts) | Checks the Snap! methods used to open projects, run test reporters, and read Snap! lists. |
-| [`src/snap-editor.ts`](src/snap-editor.ts) | Checks and wraps the Snap! editor internals used by the toolbar, exporter, library import, and authoring tools. |
-| [`src/grader.ts`](src/grader.ts) | Packages the standalone grader and validates the returned results with Zod. |
-| [`src/tampermonkey.user.ts`](src/tampermonkey.user.ts) | Editor toolbar, authoring helpers, test suite export, and rubric review. The build embeds the shared grader and XML library. |
-| [`src/tampermonkey.meta.txt`](src/tampermonkey.meta.txt) | Tampermonkey metadata that Bun places at the top of the generated userscript. |
-| [`src/cli.ts`](src/cli.ts) | Commander CLI for grading one assignment or running a batch. |
-| [`src/puppeteer.ts`](src/puppeteer.ts) | Runs each assignment's exported grader in headless Chrome. |
+| [`src/core/`](src/core/) | Shared Snap! runtime, standalone grader generation, and grading result validation. |
+| [`src/puppeteer/`](src/puppeteer/) | Commander CLI and headless Chrome runner for single assignments and batches. |
+| [`src/tampermonkey/`](src/tampermonkey/) | Userscript, Tampermonkey metadata, editor hooks, and rubric review. |
 
 The generated JavaScript files live in `dist/`. Run `bun run typecheck` to check the TypeScript source.
 
