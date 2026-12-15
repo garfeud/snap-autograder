@@ -1,7 +1,9 @@
 import {graderSource, parseGradeResult} from "../core/grader.ts";
 import {createSnapEditor} from "./snap-editor.ts";
 import type {GradeResult} from "../core/grader.ts";
-import testingLibraryXML from "../../snap/testing-blocks.xml" with {type: "text"};
+import testingLibraryXML from "@text/snap/testing-blocks.xml" with {type: "text"};
+import panelCSS from "@text/src/tampermonkey/templates/partials/panel.css" with {type: "text"};
+import panelHTML from "@text/src/tampermonkey/templates/partials/panel.html" with {type: "text"};
 
 interface SavedGrader {
   name: string;
@@ -63,51 +65,10 @@ function errorMessage(error: unknown) {
   host.id = "snap-grading-review";
   host.hidden = true;
   const shadow = host.attachShadow({mode: "open"});
-  shadow.innerHTML = `
-    <style>
-      :host {
-        position: fixed; right: 14px; top: 44px; z-index: 10000;
-        width: min(415px, calc(100vw - 28px)); color-scheme: light dark;
-        font: 14px/1.4 system-ui, sans-serif;
-      }
-      :host([hidden]) { display: none; }
-      #panel {
-        color: CanvasText; background: Canvas; border: 1px solid GrayText;
-        border-radius: 10px; box-shadow: 0 6px 24px #0004;
-        overflow: auto; max-height: calc(100vh - 58px);
-      }
-      header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-      h2 { margin: 0; font-size: 15px; }
-      section { padding: 12px 14px 14px; }
-      .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-      [hidden] { display: none !important; }
-      button { font: inherit; padding: 5px 10px; cursor: pointer; }
-      button:disabled { cursor: default; }
-      p { margin: 8px 0; overflow-wrap: anywhere; }
-      #preview { margin: 12px 0; }
-    </style>
-      <section id="panel" role="dialog" aria-labelledby="panel-title">
-        <header>
-          <h2 id="panel-title">Autograder</h2>
-          <button type="button" id="close">Close</button>
-        </header>
-        <div class="row">
-          <div class="row" id="review-controls">
-            <button type="button" id="load">Load grader…</button>
-            <button type="button" id="run" disabled>Grade open project</button>
-          </div>
-          <button type="button" id="library">Add testing blocks</button>
-          <input type="file" id="file" accept=".js,text/javascript,application/javascript" hidden>
-        </div>
-        <p id="status" role="status" aria-live="polite"></p>
-        <div id="report" hidden>
-          <div id="preview"></div>
-          <div class="row">
-            <button type="button" id="copy">Copy rubric</button>
-            <button type="button" id="download">Download rubric</button>
-          </div>
-        </div>
-      </section>`;
+  shadow.innerHTML = panelHTML;
+  const style = document.createElement("style");
+  style.textContent = panelCSS;
+  shadow.prepend(style);
   document.body.append(host);
 
   function byId(id: "file"): HTMLInputElement;
