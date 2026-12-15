@@ -1,6 +1,6 @@
-import {Command} from "commander";
 import {readFile} from "node:fs/promises";
 import {dirname, relative, resolve} from "node:path";
+import {Command} from "commander";
 import * as z from "zod/mini";
 import {gradeAssignments} from "./puppeteer.ts";
 

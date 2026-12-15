@@ -1,6 +1,6 @@
 import * as z from "zod/mini";
-import {createSnapRuntime} from "./snap-runtime.ts";
 import type {GradeResult} from "./snap-runtime.ts";
+import {createSnapRuntime} from "./snap-runtime.ts";
 
 export type {GradeResult} from "./snap-runtime.ts";
 

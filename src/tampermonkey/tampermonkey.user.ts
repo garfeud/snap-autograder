@@ -1,9 +1,9 @@
-import {graderSource, parseGradeResult} from "../core/grader.ts";
-import {createSnapEditor} from "./snap-editor.ts";
-import type {GradeResult} from "../core/grader.ts";
 import testingLibraryXML from "@text/snap/testing-blocks.xml" with {type: "text"};
 import panelCSS from "@text/src/tampermonkey/templates/partials/panel.css" with {type: "text"};
 import panelHTML from "@text/src/tampermonkey/templates/partials/panel.html" with {type: "text"};
+import type {GradeResult} from "../core/grader.ts";
+import {graderSource, parseGradeResult} from "../core/grader.ts";
+import {createSnapEditor} from "./snap-editor.ts";
 
 interface SavedGrader {
   name: string;

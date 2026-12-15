@@ -1,9 +1,9 @@
-import {readFile, readdir, stat} from "node:fs/promises";
+import {readdir, readFile, stat} from "node:fs/promises";
 import {basename, extname, join, resolve} from "node:path";
-import puppeteer from "puppeteer";
 import type {Browser, BrowserContext} from "puppeteer";
-import {graderSource, parseGradeResult} from "../core/grader.ts";
+import puppeteer from "puppeteer";
 import type {GradeResult} from "../core/grader.ts";
+import {graderSource, parseGradeResult} from "../core/grader.ts";
 import {createSnapRuntime} from "../core/snap-runtime.ts";
 
 export interface Assignment {
