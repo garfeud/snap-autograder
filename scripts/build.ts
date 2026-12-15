@@ -8,7 +8,7 @@ const targets = {
     format: "iife"
   },
   puppeteer: {
-    entrypoints: ["src/puppeteer.ts"],
+    entrypoints: ["src/cli.ts"],
     naming: "snap-grade.mjs",
     target: "bun",
     format: "esm",

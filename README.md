@@ -4,7 +4,7 @@ Write a suite in Snap!, then review submissions in the editor or grade a folder 
 
 ## Build
 
-Install [Bun](https://bun.com/docs/installation) 1.4.2 or newer. Bun installs dependencies, builds both targets, and runs the Puppeteer CLI. `bun run build` builds both targets without installing project dependencies. Use `bun run build:tampermonkey` or `bun run build:puppeteer` to build one target.
+Install [Bun](https://bun.com/docs/installation) 1.4.2 or newer and run `bun install --frozen-lockfile`. Use `bun run build` to build both targets, or `bun run build:tampermonkey` and `bun run build:puppeteer` to build them individually.
 
 | Source | Role |
 | --- | --- |
@@ -14,9 +14,10 @@ Install [Bun](https://bun.com/docs/installation) 1.4.2 or newer. Bun installs de
 | [`src/grader.ts`](src/grader.ts) | Packages the standalone grader and validates the returned results with Zod. |
 | [`src/tampermonkey.user.ts`](src/tampermonkey.user.ts) | Editor toolbar, authoring helpers, test suite export, and rubric review. The build embeds the shared grader and XML library. |
 | [`src/tampermonkey.meta.txt`](src/tampermonkey.meta.txt) | Tampermonkey metadata that Bun places at the top of the generated userscript. |
-| [`src/puppeteer.ts`](src/puppeteer.ts) | Batch CLI. The build embeds the shared grader. Each assignment's tests and block definitions come from its own exported grader file. |
+| [`src/cli.ts`](src/cli.ts) | Commander CLI for grading one assignment or running a batch. |
+| [`src/puppeteer.ts`](src/puppeteer.ts) | Runs each assignment's exported grader in headless Chrome. |
 
-The generated JavaScript files live in `dist/`. Run `bun install --frozen-lockfile`, `bun run typecheck`, and `bun test` to check the source and runtime validation.
+The generated JavaScript files live in `dist/`. Run `bun run typecheck` to check the TypeScript source.
 
 The editor integration uses internal methods beyond the [documented Snap! API](https://github.com/jmoenig/Snap/blob/master/docs/API.md). If Snap! changes one of these methods, the affected feature reports the missing capability. Exported JavaScript graders run in the Snap! page context and should come from a source you trust.
 
@@ -29,15 +30,34 @@ The editor integration uses internal methods beyond the [documented Snap! API](h
 
 Tampermonkey's menu has switches for each editor feature and a command to open the panel.
 
-## Batch grading with Puppeteer
+## Grade one assignment with Puppeteer
 
 ```sh
 bun install --frozen-lockfile
 bunx --bun puppeteer browsers install chrome
 bun run build:puppeteer
-bun dist/snap-grade.mjs assignment-autograder.xml submissions/ > report.json
+bun dist/snap-grade.mjs grade assignment-autograder.xml submissions/ > report.json
 ```
 
-The first argument can also be an existing `*-autograder.js` export. The second can be one full Snap! project export or a directory of project XML files. Pass the sprite or stage name as a third argument when the tests target it explicitly.
+`grade` accepts a `.js` or `.xml` autograder export and either one full Snap! project XML file or a directory of project XML files. Pass the sprite or stage name as the last argument if the tests target it explicitly. You can omit `grade` in existing shell scripts.
 
-The CLI opens the hosted Snap! editor in headless Chrome and writes a JSON array with the test rows and summary for each project. A project that fails to load or grade gets an `error` entry, and the CLI continues with the remaining files. The process exits with a nonzero status if any project hits a grading error. Failed expectations appear in the test results.
+The CLI opens the hosted Snap! editor in headless Chrome and writes a JSON array with the test rows and summary for each project. A project that fails to load or grade gets an `error` entry, and the CLI continues with the remaining files. Grading errors set exit status `1`. Failed expectations appear in the test results and still produce exit status `0` when all projects finish grading.
+
+## Grade several assignments in one browser
+
+Create a JSON manifest with a unique `id` and a grader and submission paths for each assignment. `submissions` can contain project files, directories, or both. `sprite` is optional. Relative paths are resolved from the manifest's directory.
+
+```json
+{
+  "assignments": [
+    {"id": "factorials", "grader": "factorials.xml", "submissions": ["factorials/"]},
+    {"id": "primes", "grader": "primes.js", "submissions": ["projects/one.xml", "projects/two.xml"], "sprite": "Turtle"}
+  ]
+}
+```
+
+```sh
+bun dist/snap-grade.mjs batch batch.json > reports.json
+```
+
+The batch report contains one entry per assignment with its `id` and `submissions`. Each submission includes a manifest-relative `path` to distinguish projects with the same filename. If an assignment's grader or submission paths cannot be read, its entry contains `error` and the batch continues. One browser serves the batch, with a fresh browser context for each project.

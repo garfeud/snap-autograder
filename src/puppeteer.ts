@@ -1,15 +1,21 @@
 import {readFile, readdir, stat} from "node:fs/promises";
-import {basename, extname, join} from "node:path";
+import {basename, extname, join, resolve} from "node:path";
 import puppeteer from "puppeteer";
 import type {Browser, BrowserContext} from "puppeteer";
 import {graderSource, parseGradeResult, projectSource, readinessSource} from "./grader.ts";
 import type {GradeResult} from "./grader.ts";
 
-type Grader = {xml: string; source?: never} | {source: string; xml?: never};
-type SubmissionResult = {submission: string} & (GradeResult | {error: string});
+export interface Assignment {
+  id: string;
+  grader: string;
+  submissions: string[];
+  sprite?: string;
+}
+
+type SubmissionReport = {submission: string; path: string} & (GradeResult | {error: string});
+type AssignmentReport = {id: string} & ({submissions: SubmissionReport[]} | {error: string});
 
 const snapURL = "https://snap.berkeley.edu/snap/snap.html";
-const [graderFile, submissionPath, spriteName] = process.argv.slice(2);
 
 async function findSubmissions(path: string) {
   if (!(await stat(path)).isDirectory()) return [path];
@@ -20,61 +26,68 @@ async function findSubmissions(path: string) {
     .sort();
 }
 
-async function gradeWithDeadline(browser: Browser, file: string, grader: Grader) {
+async function gradeWithDeadline(browser: Browser, file: string, source: string, sprite?: string) {
   const context = await browser.createBrowserContext();
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const deadline = new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new Error("Submission timed out after 60 seconds.")), 60_000);
     });
-    return await Promise.race([grade(context, file, grader), deadline]);
+    return await Promise.race([grade(context, file, source, sprite), deadline]);
   } finally {
     clearTimeout(timer);
     await context.close();
   }
 }
 
-async function grade(context: BrowserContext, file: string, grader: Grader): Promise<GradeResult> {
+async function grade(context: BrowserContext, file: string, source: string, sprite?: string): Promise<GradeResult> {
   const project = await readFile(file, "utf8");
   const page = await context.newPage();
   await page.goto(snapURL, {waitUntil: "load"});
   await page.waitForFunction(readinessSource());
-  await page.evaluate(projectSource(project, spriteName ?? null));
-  return parseGradeResult(await page.evaluate(grader.xml === undefined ? grader.source : graderSource(grader.xml)));
+  await page.evaluate(projectSource(project, sprite ?? null));
+  return parseGradeResult(await page.evaluate(source));
 }
 
-async function main() {
-  if (!graderFile || !submissionPath || process.argv.length > 5) {
-    throw new Error("Usage: bun dist/snap-grade.mjs GRADER.js_OR_XML PROJECT.xml_OR_DIRECTORY [SPRITE_NAME]");
-  }
-  const [source, submissions] = await Promise.all([
-    readFile(graderFile, "utf8"),
-    findSubmissions(submissionPath)
+async function prepare(assignment: Assignment) {
+  const [grader, paths] = await Promise.all([
+    readFile(assignment.grader, "utf8"),
+    Promise.all(assignment.submissions.map(findSubmissions))
   ]);
-  if (submissions.length === 0) throw new Error("No .xml projects found in that directory.");
+  const files = [...new Set(paths.flat().map(path => resolve(path)))];
+  if (files.length === 0) throw new Error("No .xml projects found in the submission directories.");
+  const source = extname(assignment.grader).toLowerCase() === ".xml" ? graderSource(grader) : grader;
+  return {files, source};
+}
 
-  const grader: Grader = extname(graderFile).toLowerCase() === ".xml" ? {xml: source} : {source};
-  const browser = await puppeteer.launch();
-  const report: SubmissionResult[] = [];
+export async function gradeAssignments(assignments: Assignment[]): Promise<AssignmentReport[]> {
+  let browser: Browser | undefined;
+  const reports: AssignmentReport[] = [];
   try {
-    for (const file of submissions) {
-      const submission = basename(file);
+    for (const assignment of assignments) {
+      let prepared;
       try {
-        report.push({submission, ...await gradeWithDeadline(browser, file, grader)});
+        prepared = await prepare(assignment);
       } catch (error) {
-        report.push({submission, error: error instanceof Error ? error.message : String(error)});
+        reports.push({id: assignment.id, error: error instanceof Error ? error.message : String(error)});
+        continue;
       }
+
+      browser ??= await puppeteer.launch();
+      const submissions: SubmissionReport[] = [];
+      for (const path of prepared.files) {
+        const submission = basename(path);
+        try {
+          const result = await gradeWithDeadline(browser, path, prepared.source, assignment.sprite);
+          submissions.push({submission, path, ...result});
+        } catch (error) {
+          submissions.push({submission, path, error: error instanceof Error ? error.message : String(error)});
+        }
+      }
+      reports.push({id: assignment.id, submissions});
     }
   } finally {
-    await browser.close();
+    await browser?.close();
   }
-  console.log(JSON.stringify(report, null, 2));
-  if (report.some(result => "error" in result)) process.exitCode = 1;
-}
-
-try {
-  await main();
-} catch (error) {
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exitCode = 1;
+  return reports;
 }
