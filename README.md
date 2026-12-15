@@ -19,7 +19,7 @@ The project was inspired by a [timestamped demo](https://youtu.be/yi2uV1vvOcA?t=
 
 The export carries the instructor's original tests and testing blocks. At grading time, it loads both into the submitted project and calls the student's solution blocks. The instructor's export controls which tests run, even if students edit or remove the copies they received. That's why the student starter can omit the entire testing library.
 
-Exports omit other custom block definitions. If a test uses an instructor-only helper to compute an expected value or set up a case, put that logic directly in the suite so the exported grader can run in a student project.
+Exports omit instructor-defined helpers, including blocks that generate one test per list item. For separate, readable rows in Snap!'s results table, write one `expect` row per item directly in the suite before exporting.
 
 ### What the grader can assess
 
