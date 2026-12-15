@@ -5,15 +5,15 @@ const targets = {
     entrypoints: ["src/tampermonkey/tampermonkey.user.ts"],
     naming: "snap-grading-review.user.js",
     target: "browser",
-    format: "iife"
+    format: "iife",
   },
   puppeteer: {
     entrypoints: ["src/puppeteer/cli.ts"],
     naming: "snap-grade.mjs",
     target: "bun",
     format: "esm",
-    external: ["puppeteer"]
-  }
+    external: ["puppeteer"],
+  },
 } satisfies Record<string, Bun.BuildConfig>;
 
 type Target = keyof typeof targets;
@@ -26,6 +26,7 @@ if (extraArgs.length || (target !== undefined && target !== "tampermonkey" && ta
 
 const selectedTargets: Target[] = target === undefined ? targetNames : [target];
 for (const name of selectedTargets) {
-  const banner = name === "tampermonkey" ? await file("src/tampermonkey/tampermonkey.meta.txt").text() : undefined;
+  const banner =
+    name === "tampermonkey" ? await file("src/tampermonkey/tampermonkey.meta.txt").text() : undefined;
   await build({...targets[name], outdir: "dist", banner});
 }

@@ -6,11 +6,17 @@ export type {GradeResult} from "./snap-runtime.ts";
 
 type GradeValue = GradeResult["rows"][number]["actual"];
 const cell: z.ZodMiniType<GradeValue> = z.lazy(() =>
-  z.union([z.string(), z.custom<number>(value => typeof value === "number"), z.boolean(), z.null(), z.array(cell)])
+  z.union([
+    z.string(),
+    z.custom<number>((value) => typeof value === "number"),
+    z.boolean(),
+    z.null(),
+    z.array(cell),
+  ]),
 );
 const resultSchema = z.object({
   rows: z.array(z.object({test: z.string(), expected: cell, actual: cell, pass: cell})),
-  summary: z.nullable(z.object({score: cell, percent: cell}))
+  summary: z.nullable(z.object({score: cell, percent: cell})),
 });
 
 export function parseGradeResult(value: unknown): GradeResult {

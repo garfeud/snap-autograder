@@ -21,8 +21,6 @@ function errorMessage(error: unknown) {
 }
 
 (() => {
-  "use strict";
-
   const editor = createSnapEditor(unsafeWindow);
   const settingsKey = "features";
   const defaultFeatures = {
@@ -30,14 +28,14 @@ function errorMessage(error: unknown) {
     export: true,
     library: true,
     autofill: true,
-    deleteRows: true
+    deleteRows: true,
   };
   const featureLabels = {
     review: "Grading review",
     export: "Right-click export",
     library: "Add testing blocks",
     autofill: "Autofill new test rows",
-    deleteRows: "Delete collapsed test rows"
+    deleteRows: "Delete collapsed test rows",
   };
   type Feature = keyof typeof defaultFeatures;
   type FeatureSettings = Partial<typeof defaultFeatures>;
@@ -83,9 +81,14 @@ function errorMessage(error: unknown) {
   const fileInput = byId("file");
   const runButton = byId("run");
   const preview = byId("preview");
-  const status = (message: string) => { byId("status").textContent = message; };
+  const status = (message: string) => {
+    byId("status").textContent = message;
+  };
   const libraryButton = byId("library");
-  const featureCommands = new Map<Feature, {enabled: boolean; id: ReturnType<typeof GM_registerMenuCommand>}>();
+  const featureCommands = new Map<
+    Feature,
+    {enabled: boolean; id: ReturnType<typeof GM_registerMenuCommand>}
+  >();
   let grading = false;
   let review: Review | null = null;
 
@@ -99,7 +102,11 @@ function errorMessage(error: unknown) {
     if (!features.library) return;
     try {
       const added = editor.addTestingBlocks(testingLibraryXML);
-      status(added ? "Testing blocks added. Look in the Testing category." : "The testing blocks are already in this project.");
+      status(
+        added
+          ? "Testing blocks added. Look in the Testing category."
+          : "The testing blocks are already in this project.",
+      );
     } catch (error) {
       status(`Library import failed: ${errorMessage(error)}`);
     }
@@ -122,11 +129,15 @@ function errorMessage(error: unknown) {
       if (previous && previous.enabled === enabled) continue;
       if (previous) GM_unregisterMenuCommand(previous.id);
 
-      const id = GM_registerMenuCommand(`${enabled ? "On" : "Off"} · ${label}`, () => {
-        const current = {...defaultFeatures, ...GM_getValue<FeatureSettings>(settingsKey, {})};
-        GM_setValue(settingsKey, {...current, [key]: !current[key]});
-        refreshFeatures();
-      }, {autoClose: false});
+      const id = GM_registerMenuCommand(
+        `${enabled ? "On" : "Off"} · ${label}`,
+        () => {
+          const current = {...defaultFeatures, ...GM_getValue<FeatureSettings>(settingsKey, {})};
+          GM_setValue(settingsKey, {...current, [key]: !current[key]});
+          refreshFeatures();
+        },
+        {autoClose: false},
+      );
       featureCommands.set(key, {id, enabled});
     }
 
@@ -137,7 +148,11 @@ function errorMessage(error: unknown) {
     refreshGrader();
   }
 
-  function rubricElement<Tag extends keyof HTMLElementTagNameMap>(parent: HTMLElement, tag: Tag, content?: string) {
+  function rubricElement<Tag extends keyof HTMLElementTagNameMap>(
+    parent: HTMLElement,
+    tag: Tag,
+    content?: string,
+  ) {
     const element = document.createElement(tag);
     if (content !== undefined) element.textContent = content;
     parent.append(element);
@@ -146,7 +161,8 @@ function errorMessage(error: unknown) {
 
   function rubricCell(row: HTMLTableRowElement, tag: "td" | "th", content: string) {
     const cell = rubricElement(row, tag, content);
-    cell.style.cssText = "padding: 4px 8px; border: 1px solid #999; text-align: left; overflow-wrap: anywhere;";
+    cell.style.cssText =
+      "padding: 4px 8px; border: 1px solid #999; text-align: left; overflow-wrap: anywhere;";
     return cell;
   }
 
@@ -162,20 +178,24 @@ function errorMessage(error: unknown) {
     table.setAttribute("aria-label", "Test rubric");
     table.style.cssText = "width: 100%; border-collapse: collapse;";
     const header = rubricElement(rubricElement(table, "thead"), "tr");
-    headings.forEach(heading => { rubricCell(header, "th", heading).scope = "col"; });
+    headings.forEach((heading) => {
+      rubricCell(header, "th", heading).scope = "col";
+    });
     const body = rubricElement(table, "tbody");
     for (const row of cells) {
       const entry = rubricElement(body, "tr");
-      const formatted = row.map(value => Array.isArray(value) ? JSON.stringify(value) : String(value ?? ""));
-      formatted.forEach(value => rubricCell(entry, "td", value));
-      lines.push(formatted.map(value => value.replace(/[\t\r\n]+/g, " ")).join("\t"));
+      const formatted = row.map((value) =>
+        Array.isArray(value) ? JSON.stringify(value) : String(value ?? ""),
+      );
+      for (const value of formatted) rubricCell(entry, "td", value);
+      lines.push(formatted.map((value) => value.replace(/[\t\r\n]+/g, " ")).join("\t"));
     }
     return {text: lines.join("\n"), html: preview.innerHTML, project: review.project};
   }
 
   function currentFeedback() {
     if (!features.review) return null;
-    let selection;
+    let selection: ReturnType<typeof editor.selection>;
     try {
       selection = editor.selection();
     } catch (error) {
@@ -192,7 +212,7 @@ function errorMessage(error: unknown) {
   byId("load").addEventListener("click", () => fileInput.click());
   libraryButton.addEventListener("click", addTestingBlocks);
   byId("close").addEventListener("click", togglePanel);
-  shadow.addEventListener("keydown", event => {
+  shadow.addEventListener("keydown", (event) => {
     if (event instanceof KeyboardEvent && event.key === "Escape" && !host.hidden) {
       event.stopPropagation();
       togglePanel();
@@ -204,8 +224,10 @@ function errorMessage(error: unknown) {
     if (!features.review || !file) return;
     try {
       const source = await file.text();
-      if (!source.startsWith("// Open the project to grade in Snap!") ||
-          !source.includes("return {rows, summary};")) {
+      if (
+        !source.startsWith("// Open the project to grade in Snap!") ||
+        !source.includes("return {rows, summary};")
+      ) {
         throw new Error("Choose a .js file from Snap! Autograder Export 1.1.0 or newer.");
       }
       GM_setValue(storageKey, {name: file.name, source});
@@ -218,8 +240,8 @@ function errorMessage(error: unknown) {
   runButton.addEventListener("click", async () => {
     const grader = GM_getValue<SavedGrader | null>(storageKey, null);
     if (!features.review || grading || !grader) return;
-    let selection;
-    let project;
+    let selection: ReturnType<typeof editor.selection>;
+    let project: string;
     try {
       selection = editor.selection();
       if (!selection) {
@@ -263,10 +285,12 @@ function errorMessage(error: unknown) {
     const rubric = currentFeedback();
     if (!rubric) return;
     try {
-      await navigator.clipboard.write([new ClipboardItem({
-        "text/html": new Blob([rubric.html], {type: "text/html"}),
-        "text/plain": new Blob([rubric.text], {type: "text/plain"})
-      })]);
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/html": new Blob([rubric.html], {type: "text/html"}),
+          "text/plain": new Blob([rubric.text], {type: "text/plain"}),
+        }),
+      ]);
       status("Rubric copied.");
     } catch {
       GM_setClipboard(rubric.text, "text", () => status("Rubric copied as plain text."));
@@ -275,6 +299,7 @@ function errorMessage(error: unknown) {
   byId("download").addEventListener("click", () => {
     const rubric = currentFeedback();
     if (!rubric) return;
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: Strip control characters from download filenames.
     const filename = rubric.project.replace(/[<>:"/\\|?*\x00-\x1f]+/g, "-").trim() || "snap";
     const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Test rubric</title><body>${rubric.html}</body></html>`;
     downloadFile(`${filename}-rubric.html`, html, "text/html;charset=utf-8");
@@ -296,20 +321,30 @@ function errorMessage(error: unknown) {
       editor.showMessage(`Autograder export failed: ${errorMessage(error)}`);
     };
     const hooks = {
-      "Autograder toolbar": (onError: (error: unknown) => void) => editor.installToolbar(togglePanel, onError),
-      "Autograder export": () => editor.installExport(() => features.export, (name, xml, format) => {
-        if (format === "xml") {
-          downloadFile(`${name}-autograder.xml`, xml, "application/xml;charset=utf-8");
-        } else {
-          downloadFile(`${name}-autograder.js`, graderSource(xml), "text/javascript;charset=utf-8");
-        }
-      }, exportError),
+      "Autograder toolbar": (onError: (error: unknown) => void) =>
+        editor.installToolbar(togglePanel, onError),
+      "Autograder export": () =>
+        editor.installExport(
+          () => features.export,
+          (name, xml, format) => {
+            if (format === "xml") {
+              downloadFile(`${name}-autograder.xml`, xml, "application/xml;charset=utf-8");
+            } else {
+              downloadFile(`${name}-autograder.js`, graderSource(xml), "text/javascript;charset=utf-8");
+            }
+          },
+          exportError,
+        ),
       "Test authoring": (onError: (error: unknown) => void) =>
-        editor.installAuthoring(() => features.autofill, () => features.deleteRows, onError)
+        editor.installAuthoring(
+          () => features.autofill,
+          () => features.deleteRows,
+          onError,
+        ),
     };
     for (const [feature, install] of Object.entries(hooks)) {
       try {
-        install(error => report(feature, error));
+        install((error) => report(feature, error));
       } catch (error) {
         report(feature, error);
       }

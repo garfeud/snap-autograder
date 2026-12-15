@@ -14,7 +14,7 @@ export interface GradeResult {
 export function createSnapRuntime(browserPage: unknown) {
   function asObject(value: unknown): SnapObject | null {
     return value != null && (typeof value === "object" || typeof value === "function")
-      ? value as SnapObject
+      ? (value as SnapObject)
       : null;
   }
 
@@ -42,7 +42,8 @@ export function createSnapRuntime(browserPage: unknown) {
   }
 
   function array(value: unknown, path: string): unknown[] {
-    if (!Array.isArray(value)) throw new Error(`Snap! compatibility error: ${path} did not provide an array.`);
+    if (!Array.isArray(value))
+      throw new Error(`Snap! compatibility error: ${path} did not provide an array.`);
     return value;
   }
 
@@ -89,7 +90,7 @@ export function createSnapRuntime(browserPage: unknown) {
     if (!suite) throw new Error("A test references a missing block. Check the project and selected sprite.");
     const script = methods(suite, "deserialized script", "allChildren");
     const blocks = array(script.allChildren(), "script.allChildren()");
-    if (blocks.some(block => object(block, "script child").selector === "errorObsolete")) {
+    if (blocks.some((block) => object(block, "script child").selector === "errorObsolete")) {
       throw new Error("A test references a missing block. Check the project and selected sprite.");
     }
 
@@ -97,7 +98,11 @@ export function createSnapRuntime(browserPage: unknown) {
       const timeout = setTimeout(() => {
         try {
           threads.stopProcess(suite);
-          reject(new Error("The test suite did not finish within 20 seconds. Check for a Snap! error or a test that never finishes."));
+          reject(
+            new Error(
+              "The test suite did not finish within 20 seconds. Check for a Snap! error or a test that never finishes.",
+            ),
+          );
         } catch (error) {
           reject(error);
         }
@@ -117,7 +122,7 @@ export function createSnapRuntime(browserPage: unknown) {
       if (value instanceof List) {
         if (ancestors.has(value)) return "[circular list]";
         const next = new Set(ancestors).add(value);
-        return listItems(value, "test cell").map(item => toJS(item, next));
+        return listItems(value, "test cell").map((item) => toJS(item, next));
       }
       if (value == null) return null;
       if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") return value;
@@ -128,29 +133,33 @@ export function createSnapRuntime(browserPage: unknown) {
     let summary: GradeResult["summary"] = null;
     const [header, ...testRows] = listItems(result, "test results");
     const columns = listItems(header, "test results header");
-    if (columns.length !== 4 || columns.some(column => typeof column !== "string")) {
+    if (columns.length !== 4 || columns.some((column) => typeof column !== "string")) {
       throw new Error("Snap! compatibility error: the test results header must contain four text columns.");
     }
     for (const [index, row] of testRows.entries()) {
       if (row == null || row === "") continue;
       const cells = listItems(row, `test results row ${index + 2}`);
-      if (cells.every(cell => cell == null || cell === "")) continue;
+      if (cells.every((cell) => cell == null || cell === "")) continue;
       const [test, expected, actual, pass] = cells;
       if (typeof test === "string" && ["completion", "total"].includes(test.trim().toLowerCase())) {
-        if (cells.length < 3) throw new Error("Snap! compatibility error: the completion row is missing its score or percentage.");
+        if (cells.length < 3)
+          throw new Error(
+            "Snap! compatibility error: the completion row is missing its score or percentage.",
+          );
         summary = {score: toJS(expected), percent: toJS(actual)};
         continue;
       }
-      if (cells.length !== 4) throw new Error(`Snap! compatibility error: test results row ${index + 2} must contain four cells.`);
+      if (cells.length !== 4)
+        throw new Error(`Snap! compatibility error: test results row ${index + 2} must contain four cells.`);
       rows.push({
         test: ringLabel(test) ?? "(empty test)",
         expected: toJS(expected),
         actual: toJS(actual),
-        pass: toJS(pass)
+        pass: toJS(pass),
       });
     }
     console.table(rows);
-    if (summary) console.log("Total: " + summary.score + " (" + summary.percent + ")");
+    if (summary) console.log(`Total: ${summary.score} (${summary.percent})`);
     return {rows, summary};
   }
 
@@ -167,7 +176,9 @@ export function createSnapRuntime(browserPage: unknown) {
           const stage = object(ide.stage, "IDE.stage");
           if (stage === initialStage) throw new Error("Snap! did not load the project.");
           if (name) {
-            const target = [stage, ...listItems(ide.sprites, "IDE.sprites")].find(item => object(item, "sprite").name === name);
+            const target = [stage, ...listItems(ide.sprites, "IDE.sprites")].find(
+              (item) => object(item, "sprite").name === name,
+            );
             if (!target) throw new Error(`Sprite or stage not found: ${name}`);
             methods(ide, "IDE", "selectSprite").selectSprite(target);
           }

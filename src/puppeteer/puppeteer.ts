@@ -23,8 +23,8 @@ async function findSubmissions(path: string) {
   if (!(await stat(path)).isDirectory()) return [path];
 
   return (await readdir(path, {withFileTypes: true}))
-    .filter(entry => entry.isFile() && extname(entry.name).toLowerCase() === ".xml")
-    .map(entry => join(path, entry.name))
+    .filter((entry) => entry.isFile() && extname(entry.name).toLowerCase() === ".xml")
+    .map((entry) => join(path, entry.name))
     .sort();
 }
 
@@ -42,21 +42,28 @@ async function gradeWithDeadline(browser: Browser, file: string, source: string,
   }
 }
 
-async function grade(context: BrowserContext, file: string, source: string, sprite?: string): Promise<GradeResult> {
+async function grade(
+  context: BrowserContext,
+  file: string,
+  source: string,
+  sprite?: string,
+): Promise<GradeResult> {
   const project = await readFile(file, "utf8");
   const page = await context.newPage();
   await page.goto(snapURL, {waitUntil: "load"});
   await page.waitForFunction(`Boolean(${runtimeSource}.findIDE()?.stage)`);
-  await page.evaluate(`${runtimeSource}.openProject(${JSON.stringify(project)}, ${JSON.stringify(sprite ?? null)});`);
+  await page.evaluate(
+    `${runtimeSource}.openProject(${JSON.stringify(project)}, ${JSON.stringify(sprite ?? null)});`,
+  );
   return parseGradeResult(await page.evaluate(source));
 }
 
 async function prepare(assignment: Assignment) {
   const [grader, paths] = await Promise.all([
     readFile(assignment.grader, "utf8"),
-    Promise.all(assignment.submissions.map(findSubmissions))
+    Promise.all(assignment.submissions.map(findSubmissions)),
   ]);
-  const files = [...new Set(paths.flat().map(path => resolve(path)))];
+  const files = [...new Set(paths.flat().map((path) => resolve(path)))];
   if (files.length === 0) throw new Error("No .xml projects found in the submission directories.");
   const source = extname(assignment.grader).toLowerCase() === ".xml" ? graderSource(grader) : grader;
   return {files, source};
@@ -67,7 +74,7 @@ export async function gradeAssignments(assignments: Assignment[]): Promise<Assig
   const reports: AssignmentReport[] = [];
   try {
     for (const assignment of assignments) {
-      let prepared;
+      let prepared: Awaited<ReturnType<typeof prepare>>;
       try {
         prepared = await prepare(assignment);
       } catch (error) {

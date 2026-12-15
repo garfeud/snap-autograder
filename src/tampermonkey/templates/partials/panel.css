@@ -5,7 +5,9 @@
   z-index: 10000;
   width: min(415px, calc(100vw - 28px));
   color-scheme: light dark;
-  font: 14px/1.4 system-ui, sans-serif;
+  font:
+    14px / 1.4 system-ui,
+    sans-serif;
 }
 
 :host([hidden]) {
@@ -45,8 +47,8 @@ section {
   gap: 8px;
 }
 
-[hidden] {
-  display: none !important;
+:host [hidden] {
+  display: none;
 }
 
 button {

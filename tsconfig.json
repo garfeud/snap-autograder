@@ -6,7 +6,7 @@
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "types": ["bun", "tampermonkey"],
     "strict": true,
-    "paths": {"@text/*": ["./*"]},
+    "paths": { "@text/*": ["./*"] },
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "verbatimModuleSyntax": true
