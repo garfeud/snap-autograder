@@ -91,6 +91,8 @@ function errorMessage(error: unknown) {
   >();
   let grading = false;
   let review: Review | null = null;
+  let activeGrader = GM_getValue<SavedGrader | null>(storageKey, null);
+  let graderRevision = 0;
 
   function togglePanel() {
     host.hidden = !host.hidden;
@@ -112,8 +114,20 @@ function errorMessage(error: unknown) {
     }
   }
 
+  function syncGrader() {
+    const saved = GM_getValue<SavedGrader | null>(storageKey, null);
+    if (saved?.name !== activeGrader?.name || saved?.source !== activeGrader?.source) {
+      activeGrader = saved;
+      graderRevision++;
+      review = null;
+      preview.replaceChildren();
+      byId("report").hidden = true;
+    }
+    return activeGrader;
+  }
+
   function refreshGrader() {
-    const grader = GM_getValue<SavedGrader | null>(storageKey, null);
+    const grader = syncGrader();
     runButton.disabled = grading || !features.review || !grader;
     if (!grading && features.review) {
       status(grader ? `Grader loaded: ${grader.name}` : "Load an exported autograder to start.");
@@ -195,6 +209,7 @@ function errorMessage(error: unknown) {
 
   function currentFeedback() {
     if (!features.review) return null;
+    syncGrader();
     let selection: ReturnType<typeof editor.selection>;
     try {
       selection = editor.selection();
@@ -238,8 +253,9 @@ function errorMessage(error: unknown) {
   });
 
   runButton.addEventListener("click", async () => {
-    const grader = GM_getValue<SavedGrader | null>(storageKey, null);
+    const grader = syncGrader();
     if (!features.review || grading || !grader) return;
+    const revision = graderRevision;
     let selection: ReturnType<typeof editor.selection>;
     let project: string;
     try {
@@ -263,6 +279,10 @@ function errorMessage(error: unknown) {
     status(`Grading ${project}…`);
     try {
       const {rows, summary} = parseGradeResult(await editor.evaluate(grader.source));
+      syncGrader();
+      if (revision !== graderRevision) {
+        throw new Error("The loaded grader changed during grading. Run the current grader again.");
+      }
       const current = editor.selection();
       if (current?.stage !== stage || current.sprite !== sprite) {
         throw new Error("The open project or selected sprite changed during grading. Run the grader again.");
@@ -275,7 +295,7 @@ function errorMessage(error: unknown) {
       status(`Grading failed: ${errorMessage(error)}`);
     } finally {
       grading = false;
-      runButton.disabled = !features.review || !GM_getValue(storageKey, null);
+      runButton.disabled = !features.review || !syncGrader();
       byId("load").disabled = false;
       libraryButton.disabled = false;
     }
