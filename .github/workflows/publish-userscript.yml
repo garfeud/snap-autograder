@@ -1,0 +1,57 @@
+name: Publish Snap! Testing and Autograding
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+      USERSCRIPT_LATEST_URL: ${{ github.server_url }}/${{ github.repository }}/releases/latest/download/snap-grading-review.user.js
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.2"
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - name: Build release userscript
+        run: |
+          bun run build:tampermonkey --version "$RELEASE_TAG" \
+            --update-url "$USERSCRIPT_LATEST_URL"
+      - name: Upload the userscript and testing blocks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          attached=$(gh release view --repo "$GITHUB_REPOSITORY" --json assets \
+            --jq '.assets[].name' -- "$RELEASE_TAG")
+          assets=()
+          for asset in dist/snap-grading-review.user.js snap/testing-blocks.xml; do
+            if ! grep -Fxq -- "${asset##*/}" <<< "$attached"; then
+              assets+=("$asset")
+            fi
+          done
+          if (( ${#assets[@]} )); then
+            gh release upload --repo "$GITHUB_REPOSITORY" -- "$RELEASE_TAG" "${assets[@]}"
+          fi
+      - name: Add install and update instructions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes_file=$(mktemp)
+          trap 'rm -f -- "$notes_file"' EXIT
+          gh release view --repo "$GITHUB_REPOSITORY" --json body --jq '.body // ""' \
+            -- "$RELEASE_TAG" > "$notes_file"
+          if ! grep -Fq -- '<!-- snap-autograder-install -->' "$notes_file"; then
+            printf '\n' >> "$notes_file"
+            sed "s|<!-- snap-autograder-install-link -->|**[Install Snap! Testing and Autograding]($USERSCRIPT_LATEST_URL)**|" \
+              .github/release-notes.md >> "$notes_file"
+            gh release edit --repo "$GITHUB_REPOSITORY" --notes-file "$notes_file" -- "$RELEASE_TAG"
+          fi

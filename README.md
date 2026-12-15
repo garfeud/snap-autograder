@@ -1,61 +1,72 @@
-# Snap! Autograder
+# Snap! Testing and Autograding
 
-Write a suite in Snap!, then review submissions in the editor or grade a folder of project exports with Puppeteer. Both tools run the same Snap! grading code.
+Write tests in [Berkeley's Snap! visual programming language](https://snap.berkeley.edu/), then review submissions in the editor or grade a folder of project exports with Puppeteer. Both tools run the same Snap! grading code.
 
-## Build
+## Design philosophy
 
-Install [Bun](https://bun.com/docs/installation) 1.4.2 or newer and run `bun install --frozen-lockfile`. Use `bun run build` to build both targets, or `bun run build:tampermonkey` and `bun run build:puppeteer` to build them individually.
+The goal is to make autograding possible in vanilla Snap!. The testing blocks were built directly in Snap! first. The JavaScript tools came later to make it easier for instructors to write and export suites, run them across submissions, and share results. They use Snap!'s existing JavaScript interfaces. Students work in the standard Snap! editor with the starter project and need no JavaScript, Tampermonkey, or Puppeteer.
 
-| Source | Role |
-| --- | --- |
-| [`snap/testing-blocks.xml`](snap/testing-blocks.xml) | Snap! library with `expect`, `tests`, `run`, and `test report`. Import it directly into Snap! or use the userscript button. |
-| [`src/core/`](src/core/) | Shared Snap! runtime, standalone grader generation, and grading result validation. |
-| [`src/puppeteer/`](src/puppeteer/) | Commander CLI and headless Chrome runner for single assignments and batches. |
-| [`src/tampermonkey/`](src/tampermonkey/) | Userscript, Tampermonkey metadata, editor hooks, and rubric review. |
+The project was inspired by a [timestamped demo](https://youtu.be/yi2uV1vvOcA?t=943) from the Snap!Con 2023 talk [*The Joys and Challenges of Autograding Snap! in BJC with No Late Penalties*](https://www.snapcon.org/conferences/2023/program/proposals/641).
 
-The generated JavaScript files live in `dist/`. Run `bun run typecheck` to check the TypeScript source.
+## Assignment workflow
 
-Run `bun run lint` to check lint rules and import order. `bun run format` formats files and sorts imports. `bun run format:check` checks both without writing changes.
+1. **Create a starter project.** Include the reporters or predicates students will implement. Define the inputs and expected output for each block.
+2. **Write and export the grading suite.** Write the full suite in your instructor copy of the starter project. Right-click the `tests` or `test report` block and choose **Export as autograder**. This downloads a `.js` file you can load in Tampermonkey, run in the browser console with the submission open in Snap!, or pass to Puppeteer.
+3. **Prepare the student copy.** Share the full suite, keep a few tests for practice, or remove the tests and testing blocks to keep the starter project uncluttered.
+4. **Grade submissions with your saved export.** Run the exported grader against each student's Snap! project.
 
-The editor integration uses internal methods beyond the [documented Snap! API](https://github.com/jmoenig/Snap/blob/master/docs/API.md). If Snap! changes one of these methods, the affected feature reports the missing capability. Exported JavaScript graders run in the Snap! page context and should come from a source you trust.
+### Which tests run
+
+The export carries the instructor's original tests and testing blocks. At grading time, it loads both into the submitted project and calls the student's solution blocks. The instructor's export controls which tests run, even if students edit or remove the copies they received. That's why the student starter can omit the entire testing library.
+
+### What the grader can assess
+
+The grader checks values returned by reporters and predicates. Input and output behavior, such as displayed text or pen drawings, needs separate review.
+
+Students can still design and build complete programs around the required blocks. For example, ask students to build a drawing program and test a reporter that computes the points it should draw. Review the drawing and program design by hand. For an assignment focused on the algorithm, provide the input and output code in the starter and have students implement the logic it calls.
+
+## Install Snap! Testing and Autograding
+
+**[Install the Tampermonkey userscript](../../releases/latest/download/snap-grading-review.user.js)**
+
+With [Tampermonkey](https://www.tampermonkey.net/) installed, open the link and confirm **Install** in Tampermonkey. If your browser downloads the file instead, import it from **Tampermonkey Dashboard → Utilities**.
+
+See the [latest release notes](../../releases/latest) or the [installation and update guide](.github/release-notes.md) for more details.
+
+### Use the testing blocks directly in Snap!
+
+**[Download the testing blocks (`testing-blocks.xml`)](../../releases/latest/download/testing-blocks.xml)**
+
+Open your project in Snap!, then choose **File → Import…** and select the XML file, or drag the file into the editor. The blocks appear in the **Testing** category and can run entirely in Snap!. [Snap! block library instructions](https://docs.snap.berkeley.edu/building-a-block/)
 
 ## Author tests and review in Snap!
 
-1. Install `dist/snap-grading-review.user.js` in Tampermonkey and open the [Snap! editor](https://snap.berkeley.edu/snap/snap.html).
-2. Open **Autograder** in the Snap! toolbar and select **Add testing blocks**. Use `expect` rows inside `tests` to define a suite. `test report` runs the suite in Snap!.
-3. Right-click `tests` or `test report` and choose **Export as autograder**. The downloaded `.js` file contains the assignment's tests and can run in both tools. **Export autograder as XML** produces the suite alone for use with the Puppeteer CLI. The testing library XML is for authoring.
-4. For manual review, load the `.js` grader with **Load grader…**. Open a submitted project, select the target sprite or stage, and click **Grade open project**. Use **Copy rubric** or **Download rubric** to get the full results table.
+See the [factorial example](docs/factorial-example.md) for one way to lay out an assignment and give students feedback as they work.
+
+1. [Import the XML library directly](#use-the-testing-blocks-directly-in-snap), or open **Autograder** in the Snap! toolbar and select **Add testing blocks**.
+2. Put the reporter expression and the expected value into an `expect` block. Place the `expect` blocks in `tests` to build a suite.
+
+   ![A Snap! expect block with slots for a reporter expression and an expected value](docs/images/block-expect.png)
+   ![A Snap! tests block with two empty test slots](docs/images/block-tests.png)
+
+3. Plug one `expect` block into `run` to check a single case. Plug the entire `tests` block into `test report` to see the results table.
+
+   ![The Snap! run block with a list input for one test case](docs/images/block-run.png)
+
+   ![An earlier Snap! suite layout with two expect cases inside tests](docs/images/block-suite-example.png)
+
+   The suite screenshot uses the earlier `run` label. In the current library, `test report` is the outer block for the whole suite.
+
+4. To grade submitted projects with Tampermonkey or Puppeteer, export the suite as described in the [assignment workflow](#assignment-workflow). For Puppeteer, you can also choose **Export autograder as XML** and pass it the downloaded `.xml` file.
+5. For manual review, load the `.js` grader with **Load grader…**. Open a submitted project, select the target sprite or stage, and click **Grade open project**. Use **Copy rubric** or **Download rubric** to get the full results table.
 
 Tampermonkey's menu has switches for each editor feature and a command to open the panel.
 
-## Grade one assignment with Puppeteer
+## More guides
 
-```sh
-bun install --frozen-lockfile
-bunx --bun puppeteer browsers install chrome
-bun run build:puppeteer
-bun dist/snap-grade.mjs grade assignment-autograder.xml submissions/ > report.json
-```
+- [Batch grading with Puppeteer](docs/puppeteer.md) covers the CLI and batch manifests.
+- [Development and releases](docs/development.md) covers the source layout, builds, code checks, and publishing.
 
-`grade` accepts a `.js` or `.xml` autograder export and either one full Snap! project XML file or a directory of project XML files. Pass the sprite or stage name as the last argument if the tests target it explicitly. You can omit `grade` in existing shell scripts.
+## AI disclosure
 
-The CLI opens the hosted Snap! editor in headless Chrome and writes a JSON array with the test rows and summary for each project. A project that fails to load or grade gets an `error` entry, and the CLI continues with the remaining files. Grading errors set exit status `1`. Failed expectations appear in the test results and still produce exit status `0` when all projects finish grading.
-
-## Grade several assignments in one browser
-
-Create a JSON manifest with a unique `id` and a grader and submission paths for each assignment. `submissions` can contain project files, directories, or both. `sprite` is optional. Relative paths are resolved from the manifest's directory.
-
-```json
-{
-  "assignments": [
-    {"id": "factorials", "grader": "factorials.xml", "submissions": ["factorials/"]},
-    {"id": "primes", "grader": "primes.js", "submissions": ["projects/one.xml", "projects/two.xml"], "sprite": "Turtle"}
-  ]
-}
-```
-
-```sh
-bun dist/snap-grade.mjs batch batch.json > reports.json
-```
-
-The batch report contains one entry per assignment with its `id` and `submissions`. Each submission includes a manifest-relative `path` to distinguish projects with the same filename. If an assignment's grader or submission paths cannot be read, its entry contains `error` and the batch continues. One browser serves the batch, with a fresh browser context for each project.
+Generative AI was used in the development of this project. Portions of the source code, documentation, and release automation were generated or revised using AI tools.

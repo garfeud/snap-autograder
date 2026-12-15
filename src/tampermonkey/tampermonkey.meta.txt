@@ -1,5 +1,5 @@
 // ==UserScript==
-// @name         Snap! Grading Review
+// @name         Snap! Testing and Autograding
 // @namespace    snap-tests-authoring
 // @version      1.6.0
 // @description  Author tests, install testing blocks, export graders, and review Snap! submissions.

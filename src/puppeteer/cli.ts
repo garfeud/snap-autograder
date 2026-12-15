@@ -53,8 +53,8 @@ const cli = new Command()
 
 cli
   .command("grade", {isDefault: true})
-  .description("Grade one assignment using a Snap! autograder export")
-  .argument("<grader>", "exported Snap! autograder (.js or .xml)")
+  .description("Grade one assignment using an exported test suite")
+  .argument("<grader>", "exported grader (.js or .xml)")
   .argument("<submission>", "project XML or a directory of project XML files")
   .argument("[sprite]", "target sprite or stage name")
   .action(async (grader: string, submission: string, sprite?: string) => {

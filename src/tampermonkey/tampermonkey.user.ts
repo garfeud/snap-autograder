@@ -228,7 +228,7 @@ function errorMessage(error: unknown) {
         !source.startsWith("// Open the project to grade in Snap!") ||
         !source.includes("return {rows, summary};")
       ) {
-        throw new Error("Choose a .js file from Snap! Autograder Export 1.1.0 or newer.");
+        throw new Error("Choose a .js file created with Export as autograder.");
       }
       GM_setValue(storageKey, {name: file.name, source});
       refreshGrader();
