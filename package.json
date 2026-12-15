@@ -5,11 +5,18 @@
     "bun": ">=1.4.2"
   },
   "scripts": {
-    "build": "bun scripts/build.mjs",
-    "build:tampermonkey": "bun scripts/build.mjs tampermonkey",
-    "build:puppeteer": "bun scripts/build.mjs puppeteer"
+    "build": "bun scripts/build.ts",
+    "build:tampermonkey": "bun scripts/build.ts tampermonkey",
+    "build:puppeteer": "bun scripts/build.ts puppeteer",
+    "typecheck": "bun run --bun tsc --noEmit"
   },
   "dependencies": {
-    "puppeteer": "26.1.0"
+    "puppeteer": "26.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/tampermonkey": "^5.5.0",
+    "typescript": "^7.0.2"
   }
 }

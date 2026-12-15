@@ -9,12 +9,16 @@ Install [Bun](https://bun.com/docs/installation) 1.4.2 or newer. Bun installs de
 | Source | Role |
 | --- | --- |
 | [`snap/testing-blocks.xml`](snap/testing-blocks.xml) | Snap! library with `expect`, `tests`, `run`, and `test report`. Import it directly into Snap! or use the userscript button. |
-| [`src/grader.js`](src/grader.js) | Shared code that runs an exported test suite inside Snap! and reads its results. |
-| [`src/tampermonkey.user.js`](src/tampermonkey.user.js) | Editor toolbar, authoring helpers, test suite export, and rubric review. The build embeds the shared grader and XML library. |
+| [`src/snap-runtime.ts`](src/snap-runtime.ts) | Checks the Snap! methods used to open projects, run test reporters, and read Snap! lists. |
+| [`src/snap-editor.ts`](src/snap-editor.ts) | Checks and wraps the Snap! editor internals used by the toolbar, exporter, library import, and authoring tools. |
+| [`src/grader.ts`](src/grader.ts) | Packages the standalone grader and validates the returned results with Zod. |
+| [`src/tampermonkey.user.ts`](src/tampermonkey.user.ts) | Editor toolbar, authoring helpers, test suite export, and rubric review. The build embeds the shared grader and XML library. |
 | [`src/tampermonkey.meta.txt`](src/tampermonkey.meta.txt) | Tampermonkey metadata that Bun places at the top of the generated userscript. |
-| [`src/puppeteer.mjs`](src/puppeteer.mjs) | Batch CLI. The build embeds the shared grader. Each assignment's tests and block definitions come from its own exported grader file. |
+| [`src/puppeteer.ts`](src/puppeteer.ts) | Batch CLI. The build embeds the shared grader. Each assignment's tests and block definitions come from its own exported grader file. |
 
-The generated files live in `dist/`.
+The generated JavaScript files live in `dist/`. Run `bun install --frozen-lockfile`, `bun run typecheck`, and `bun test` to check the source and runtime validation.
+
+The editor integration uses internal methods beyond the [documented Snap! API](https://github.com/jmoenig/Snap/blob/master/docs/API.md). If Snap! changes one of these methods, the affected feature reports the missing capability. Exported JavaScript graders run in the Snap! page context and should come from a source you trust.
 
 ## Author tests and review in Snap!
 
