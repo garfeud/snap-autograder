@@ -162,7 +162,7 @@ function errorMessage(error: unknown) {
     refreshGrader();
   }
 
-  function rubricElement<Tag extends keyof HTMLElementTagNameMap>(
+  function reportElement<Tag extends keyof HTMLElementTagNameMap>(
     parent: HTMLElement,
     tag: Tag,
     content?: string,
@@ -173,8 +173,8 @@ function errorMessage(error: unknown) {
     return element;
   }
 
-  function rubricCell(row: HTMLTableRowElement, tag: "td" | "th", content: string) {
-    const cell = rubricElement(row, tag, content);
+  function reportCell(row: HTMLTableRowElement, tag: "td" | "th", content: string) {
+    const cell = reportElement(row, tag, content);
     cell.style.cssText =
       "padding: 4px 8px; border: 1px solid #999; text-align: left; overflow-wrap: anywhere;";
     return cell;
@@ -188,20 +188,20 @@ function errorMessage(error: unknown) {
 
     const lines = [headings.join("\t")];
     preview.replaceChildren();
-    const table = rubricElement(preview, "table");
-    table.setAttribute("aria-label", "Test rubric");
+    const table = reportElement(preview, "table");
+    table.setAttribute("aria-label", "Test report");
     table.style.cssText = "width: 100%; border-collapse: collapse;";
-    const header = rubricElement(rubricElement(table, "thead"), "tr");
+    const header = reportElement(reportElement(table, "thead"), "tr");
     headings.forEach((heading) => {
-      rubricCell(header, "th", heading).scope = "col";
+      reportCell(header, "th", heading).scope = "col";
     });
-    const body = rubricElement(table, "tbody");
+    const body = reportElement(table, "tbody");
     for (const row of cells) {
-      const entry = rubricElement(body, "tr");
+      const entry = reportElement(body, "tr");
       const formatted = row.map((value) =>
         Array.isArray(value) ? JSON.stringify(value) : String(value ?? ""),
       );
-      for (const value of formatted) rubricCell(entry, "td", value);
+      for (const value of formatted) reportCell(entry, "td", value);
       lines.push(formatted.map((value) => value.replace(/[\t\r\n]+/g, " ")).join("\t"));
     }
     return {text: lines.join("\n"), html: preview.innerHTML, project: review.project};
@@ -302,27 +302,27 @@ function errorMessage(error: unknown) {
   });
 
   byId("copy").addEventListener("click", async () => {
-    const rubric = currentFeedback();
-    if (!rubric) return;
+    const report = currentFeedback();
+    if (!report) return;
     try {
       await navigator.clipboard.write([
         new ClipboardItem({
-          "text/html": new Blob([rubric.html], {type: "text/html"}),
-          "text/plain": new Blob([rubric.text], {type: "text/plain"}),
+          "text/html": new Blob([report.html], {type: "text/html"}),
+          "text/plain": new Blob([report.text], {type: "text/plain"}),
         }),
       ]);
-      status("Rubric copied.");
+      status("Report copied.");
     } catch {
-      GM_setClipboard(rubric.text, "text", () => status("Rubric copied as plain text."));
+      GM_setClipboard(report.text, "text", () => status("Report copied as plain text."));
     }
   });
   byId("download").addEventListener("click", () => {
-    const rubric = currentFeedback();
-    if (!rubric) return;
+    const report = currentFeedback();
+    if (!report) return;
     // biome-ignore lint/suspicious/noControlCharactersInRegex: Strip control characters from download filenames.
-    const filename = rubric.project.replace(/[<>:"/\\|?*\x00-\x1f]+/g, "-").trim() || "snap";
-    const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Test rubric</title><body>${rubric.html}</body></html>`;
-    downloadFile(`${filename}-rubric.html`, html, "text/html;charset=utf-8");
+    const filename = report.project.replace(/[<>:"/\\|?*\x00-\x1f]+/g, "-").trim() || "snap";
+    const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Test report</title><body>${report.html}</body></html>`;
+    downloadFile(`${filename}-test-report.html`, html, "text/html;charset=utf-8");
   });
 
   GM_addValueChangeListener(storageKey, refreshGrader);
