@@ -53,13 +53,15 @@ See the [factorial example](docs/factorial-example.md) for one way to lay out an
    ![A Snap! expect block with slots for a reporter expression and an expected value](docs/images/block-expect.png)
    ![A Snap! tests block with two empty test slots](docs/images/block-tests.png)
 
-3. Plug one `expect` block into `run` to check a single case. Plug the entire `tests` block into `test report` to see the results table.
+3. Plug one `expect` block into `run` to check a single case.
 
    ![The Snap! run block with a list input for one test case](docs/images/block-run.png)
 
-   ![An earlier Snap! suite layout with two expect cases inside tests](docs/images/block-suite-example.png)
+   Plug the entire `tests` block into `test report` to see the results table.
 
-   The suite screenshot uses the earlier `run` label. In the current library, `test report` is the outer block for the whole suite.
+   ![The Snap! test report block with a list input for the suite](docs/images/block-test-report.png)
+
+   ![A test report block containing a tests block with two expect cases](docs/images/block-suite-example.png)
 
 4. To grade submitted projects with Tampermonkey or Puppeteer, export the suite as described in the [assignment workflow](#assignment-workflow). For Puppeteer, you can also choose **Export autograder as XML** and pass it the downloaded `.xml` file.
 5. For manual review, load the `.js` grader with **Load grader…**. Open a submitted project, select the target sprite or stage, and click **Grade open project**. Use **Copy rubric** or **Download rubric** to get the full results table.
