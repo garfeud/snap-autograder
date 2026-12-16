@@ -2,11 +2,18 @@
 
 # Snap! Testing and Autograding
 
-Write tests in [Berkeley's Snap! visual programming language](https://snap.berkeley.edu/), then review submissions in the editor or grade a folder of project exports with Puppeteer. Both tools run the same Snap! grading code.
+Write tests in [Berkeley's Snap! visual programming language](https://snap.berkeley.edu/) and reuse them to grade student submissions. The project has three pieces.
+
+- **Testing block library.** Write and run individual tests or whole suites in the standard Snap! editor. Instructors can share practice tests that students can run as they work.
+- **Command-line grader.** Automatically grade a folder of exported Snap! submissions with Puppeteer and get a JSON report. The CLI can also grade several assignments in one batch. [CLI guide](docs/puppeteer.md)
+- **Tampermonkey userscript.** Adds tools for writing tests and reviewing submissions in the Snap! editor.
+  - **Export a reusable grader.** Save a test suite as a JavaScript file that can run against other projects created from the same starter template.
+  - **Fill in new test rows.** The script automatically inserts an `expect` block when you add a row to `tests`, so you can write a series of cases without dragging in each block by hand.
+  - **Review submissions one at a time.** Load the exported grader once, then open each submission and click **Grade open project**. Review the test report alongside the project and copy or download it for feedback.
 
 ## Design philosophy
 
-The goal is to make autograding possible in vanilla Snap!. The testing blocks were built directly in Snap! first. The JavaScript tools came later to make it easier for instructors to write and export suites, run them across submissions, and share results. They use Snap!'s existing JavaScript interfaces. Students work in the standard Snap! editor with the starter project and need no JavaScript, Tampermonkey, or Puppeteer.
+The testing blocks were built directly in Snap! first. The userscript and CLI use Snap!'s existing JavaScript interfaces to run the same grading code. Students can do the assignment in the standard Snap! editor with just the starter project.
 
 The project was inspired by a [timestamped demo](https://youtu.be/yi2uV1vvOcA?t=943) from the Snap!Con 2023 talk [*The Joys and Challenges of Autograding Snap! in BJC with No Late Penalties*](https://www.snapcon.org/conferences/2023/program/proposals/641).
 
@@ -64,7 +71,7 @@ See the [factorial example](docs/factorial-example.md) for one way to lay out an
    ![A test report block containing a tests block with two expect cases](docs/images/block-suite-example.png)
 
 4. To grade submitted projects with Tampermonkey or Puppeteer, export the suite as described in the [assignment workflow](#assignment-workflow). For Puppeteer, you can also choose **Export autograder as XML** and pass it the downloaded `.xml` file.
-5. For manual review, load the `.js` grader with **Load grader…**. Open a submitted project, select the target sprite or stage, and click **Grade open project**. Use **Copy rubric** or **Download rubric** to get the full results table.
+5. For manual review, load the `.js` grader with **Load grader…**. Open a submitted project, select the target sprite or stage, and click **Grade open project**. Use **Copy report** or **Download report** to get the full results table.
 
 Tampermonkey's menu has switches for each editor feature and a command to open the panel.
 

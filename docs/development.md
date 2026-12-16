@@ -9,7 +9,7 @@ Install [Bun](https://bun.com/docs/installation) 1.4.2 or newer and run `bun ins
 | [`snap/testing-blocks.xml`](../snap/testing-blocks.xml) | Snap! library with `expect`, `tests`, `run`, and `test report`. Import it directly into Snap! or use the userscript button. |
 | [`src/core/`](../src/core/) | Shared Snap! runtime, standalone grader generation, and grading result validation. |
 | [`src/puppeteer/`](../src/puppeteer/) | Commander CLI and headless Chrome runner for single assignments and batches. |
-| [`src/tampermonkey/`](../src/tampermonkey/) | Userscript, Tampermonkey metadata, editor hooks, and rubric review. |
+| [`src/tampermonkey/`](../src/tampermonkey/) | Userscript, Tampermonkey metadata, editor hooks, and test report review. |
 
 The generated JavaScript files live in `dist/`. Run `bun run typecheck` to check the TypeScript source.
 
